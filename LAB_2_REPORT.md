@@ -110,4 +110,17 @@
 
 ## 4. Компоненты второго контейнера (контейнер `<название>`)
 
-<Аналогично п.3.>
+Выбран контейнер «Сервис уведомлений (worker)» — он сильно отличается по стилю от API-сервиса: это event-driven worker, работающий по модели «подписка на очередь → обработка → retry/DLQ», а не request-response. Это показывает умение применять C4 к разным типам компонентов. На диаграмме 8 компонентов: consumer, dispatcher, шаблонизатор, SMTP-адаптер, retry/DLQ, репозиторий статусов, доменная модель уведомления и конфигурация.
+
+<img width="2495" height="1058" alt="image" src="https://github.com/user-attachments/assets/67df9b35-de2a-4760-b34a-7783a4f8d896" />
+
+| Компонент | Роль | Технология | Покрываемые FR |
+|---|---|---|---|
+Queue Consumer	[Component] BullMQ Worker (process)	Подписка на очередь, конкурентность, graceful shutdown	— (транспорт)
+Notification Dispatcher	[Component] TypeScript use-case handler	Выбор типа уведомления и шаблона по событию	FR-09
+Template Renderer	[Component] Handlebars + i18n	Рендер темы и тела письма	FR-09 (содержание)
+SMTP Adapter	[Component] nodemailer + connection pool	Отправка через внешний SMTP	FR-09 (канал)
+Retry & DLQ Handler	[Component] BullMQ backoff + DLQ	Повторы с экспоненциальной задержкой, DLQ после N попыток	NFR-04 (сбой SMTP не блокирует систему)
+Delivery Status Repository	[Component] TypeORM Repository	Статусы доставки и история попыток в PostgreSQL	— (наблюдаемость)
+Notification Domain Model	[Component] TypeScript entities + value objects	Сущности Notification, DeliveryAttempt; инварианты	— (ядро)
+Config & Secrets Loader	[Component] dotenv + Vault client	SMTP-креды, лимиты ретраев, параметры очереди	NFR-03 (секреты не в коде)
