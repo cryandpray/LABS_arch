@@ -87,26 +87,26 @@
 
 ---
 
-## 3. Диаграмма компонентов (контейнер `<название>`)
+## 3. Диаграмма компонентов для контейнера API-сервиса (C4-L3)
 
-<Вводное предложение: почему выбран этот контейнер для детализации.>
+Выбран контейнер «API-сервис (backend)» — он самый насыщенный бизнес-логикой: реализует CRUD мероприятий/заявок/справочников, RBAC, валидацию и отчёты. На диаграмме 8 компонентов: use-case-сервисы объединены в один слой, а интеграции и публикация событий сведены в общий адаптерный компонент. Каждый компонент подписан [Component] + технология, связи — механизмом вызова, у ключевых указаны FR из ЛР №1.
 
 ### Диаграмма
+<img width="2030" height="1398" alt="image" src="https://github.com/user-attachments/assets/94692258-7c56-441a-9a97-3afa96cce068" />
 
-![Components API](./docs/c4/03-components-api.png)
+
 
 ### Описание компонентов
 
 | Компонент | Роль | Технология | Покрываемые FR |
 |---|---|---|---|
-| BookingController | Controller | NestJS Controller | FR-03, FR-04 |
-| BookingService | Service | TypeScript | FR-03, FR-04, FR-05 |
-| BookingRepository | Repository | TypeORM | — |
-| PaymentClient | Integration | HTTP client | FR-06 |
-| EventPublisher | Integration | BullMQ | FR-07 |
-| … | | | |
+| REST Controllers / API Layer	| [Component] NestJS Controllers + DTO + class-validator |	Приём запросов, валидация, маршрутизация, RBAC-guards |	Входная точка для FR-01…FR-12 |
+| Application Services (use cases)	| [Component] NestJS Providers |	Сценарии мероприятий, заявок, справочников, отчётов |	FR-01…FR-07, FR-10…FR-12 |
+| Auth & RBAC	| [Component] NestJS Guards + Passport + JWT |	Аутентификация и проверка ролей	| FR-08, NFR-03|
+| Domain Model	| [Component] TypeScript entities + value objects	| Сущности и инварианты	— (ядро для всех use cases) |
+| Repositories |	[Component] TypeORM Repository |	Доступ к PostgreSQL	— (персистентность FR) |
+| Integration & Messaging Adapters	| [Component] ldapjs + BullMQ Producer + CSV-сериализатор	| LDAP/AD, публикация событий в очередь, CSV-экспорт	| FR-09, FR-12 |
 
----
 
 ## 4. Компоненты второго контейнера (контейнер `<название>`)
 
